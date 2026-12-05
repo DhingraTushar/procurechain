@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+out/
+scratch/
+eval/results_*.md
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
