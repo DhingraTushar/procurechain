@@ -18,7 +18,8 @@ from procure.common.schemas import Citation, Finding, ItemStatus, RunMeta, Speci
 IS_STUB = False
 
 SYSTEM_PROMPT = """You are a senior electrical and construction submittal compliance engineer.
-Compare every technical requirement in the project specification against the supplier submittal data sheet for the target item_id.
+Compare every technical requirement in the project specification against the supplier submittal data sheet
+for the target item_id.
 
 Return ONLY valid JSON with this exact schema:
 {
@@ -41,10 +42,14 @@ Return ONLY valid JSON with this exact schema:
 
 Strict classification rules:
 - "Complies": Submittal explicitly meets or exceeds the spec requirement.
-- "Deviates": Submittal states a value below a spec minimum, contradicts a requirement, or explicitly excludes a required feature.
-- "Missing": Spec requires a standard, listing, test, or parameter that is completely omitted from the submittal. Leave submittal_quote as "".
-- "Unclear": Submittal mentions the topic ambiguously without giving the required quantitative rating or certification needed to confirm compliance.
-- Every spec_quote and submittal_quote MUST be an exact character-for-character substring from the provided PDF text so it can be programmatically verified."""
+- "Deviates": Submittal states a value below a spec minimum, contradicts a requirement, or explicitly excludes
+  a required feature.
+- "Missing": Spec requires a standard, listing, test, or parameter that is completely omitted from the submittal.
+  Leave submittal_quote as "".
+- "Unclear": Submittal mentions the topic ambiguously without giving the required quantitative rating or
+  certification needed to confirm compliance.
+- Every spec_quote and submittal_quote MUST be an exact character-for-character substring from the provided
+  PDF text so it can be programmatically verified."""
 
 
 def _extract_pdf_pages(pdf_path: Path) -> list[tuple[int, str]]:
@@ -230,7 +235,9 @@ def run(
                     item_id=item_id,
                     kind="vendor_mismatch",
                     status="Deviates",
-                    summary=f"Submittal vendor '{submittal_vendor}' does not match awarded vendor '{awarded_vendor}'.",
+                    summary=(
+                        f"Submittal vendor '{submittal_vendor}' does not match awarded vendor '{awarded_vendor}'."
+                    ),
                     citations=[
                         Citation(
                             source_file=sub_path.name,
