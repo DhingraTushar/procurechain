@@ -1,0 +1,14 @@
+package_id,activity_id,name,item_id,need_by_date,total_float_days
+PKG-ELEC-01,A-1030,Install grounding grid in electrical room,GND-01,2026-12-20,4
+PKG-ELEC-01,A-1035,Install cable tray in data hall 1,CT-01,2027-01-10,2
+PKG-ELEC-01,A-1040,Pull feeder cables to data hall 1,CBL-01,2027-01-25,6
+PKG-ELEC-01,A-1070,Set panelboards in data hall 1,PNL-01,2027-02-01,20
+PKG-ELEC-01,A-1200,Set and commission UPS system,UPS-01,2027-02-15,5
+PKG-ELEC-01,A-1060,Install overhead busway in data hall 1,BUS-01,2027-03-08,12
+PKG-ELEC-01,A-1300,Set rack PDUs in data hall 1,PDU-01,2027-03-15,15
+PKG-ELEC-01,A-1110,Install automatic transfer switch,ATS-01,2027-04-01,3
+PKG-ELEC-01,A-1010,Set and terminate main LV switchboard SWBD-01,SWBD-01,2027-04-12,0
+PKG-ELEC-01,A-1100,Set standby generator on pad,GEN-01,2027-04-20,0
+PKG-ELEC-01,A-1020,Set LV switchboard SWBD-02,SWBD-02,2027-04-26,8
+PKG-ELEC-01,A-1025,Set LV switchboard SWBD-03,SWBD-03,2027-05-24,14
+PKG-ELEC-01,A-1050,Set pad-mounted transformer,XFMR-01,2027-06-01,10
