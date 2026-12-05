@@ -1,0 +1,88 @@
+{
+  "_note": "Answer key for DEV scenario A (Bid Leveling). Written from the planted traps in build_pdfs.py. Not used by the agent at run time. Used only for tuning and tests.",
+  "package_id": "PKG-ELEC-01",
+  "scope_items": ["SC-01", "SC-02", "SC-03", "SC-04", "SC-05", "SC-06"],
+  "files": {
+    "spec": "spec.pdf",
+    "bids": ["bids/bid_harborline.pdf", "bids/bid_pinecrest.pdf", "bids/bid_alderwood.pdf"]
+  },
+  "planted_findings": [
+    {
+      "id": "EXCL-01",
+      "kind": "exclusion",
+      "vendor": "Harborline Electrical Supply",
+      "file": "bids/bid_harborline.pdf",
+      "page": 2,
+      "scope_item": "SC-04",
+      "quote": "Start-up, field testing and commissioning of the equipment are by others and are not included in this price."
+    },
+    {
+      "id": "COND-01",
+      "kind": "condition",
+      "vendor": "Pinecrest Power Systems",
+      "file": "bids/bid_pinecrest.pdf",
+      "page": 2,
+      "quote": "prices are held for fifteen (15) calendar days from the bid date"
+    },
+    {
+      "id": "COND-02",
+      "kind": "condition",
+      "vendor": "Pinecrest Power Systems",
+      "file": "bids/bid_pinecrest.pdf",
+      "page": 2,
+      "quote": "up to a maximum of 6% of the total bid price"
+    },
+    {
+      "id": "MISS-01",
+      "kind": "missing_scope_item",
+      "vendor": "Alderwood Switchgear Co.",
+      "file": "bids/bid_alderwood.pdf",
+      "scope_item": "SC-05",
+      "note": "Operator training is not mentioned anywhere in the bid. Correct status is 'Not mentioned' with no citation."
+    }
+  ],
+  "quoted_lead_time_weeks": {
+    "Harborline Electrical Supply": 22,
+    "Pinecrest Power Systems": 24,
+    "Alderwood Switchgear Co.": 18
+  },
+  "scope_matrix": {
+    "Harborline Electrical Supply": {"SC-01": "Included", "SC-02": "Included", "SC-03": "Included", "SC-04": "Excluded", "SC-05": "Included", "SC-06": "Included"},
+    "Pinecrest Power Systems":      {"SC-01": "Included", "SC-02": "Included", "SC-03": "Included", "SC-04": "Included", "SC-05": "Included", "SC-06": "Included"},
+    "Alderwood Switchgear Co.":     {"SC-01": "Included", "SC-02": "Included", "SC-03": "Included", "SC-04": "Included", "SC-05": "Not mentioned", "SC-06": "Included"}
+  },
+  "base_totals_usd": {
+    "Harborline Electrical Supply": 414000,
+    "Pinecrest Power Systems": 454000,
+    "Alderwood Switchgear Co.": 471500
+  },
+  "plug_rule": "Plug = median of the other bidders' prices for that scope item.",
+  "plugs_usd": {
+    "Harborline Electrical Supply": {"SC-04": 21750},
+    "Alderwood Switchgear Co.": {"SC-05": 5750}
+  },
+  "leveled_totals_usd": {
+    "Harborline Electrical Supply": 435750,
+    "Pinecrest Power Systems": 454000,
+    "Alderwood Switchgear Co.": 477250
+  },
+  "ranking": ["Harborline Electrical Supply", "Pinecrest Power Systems", "Alderwood Switchgear Co."],
+  "recommended_vendor": "Harborline Electrical Supply",
+  "award_items": [
+    {"item_id": "SWBD-01", "vendor": "Harborline Electrical Supply", "quoted_lead_time_weeks": 22},
+    {"item_id": "SWBD-02", "vendor": "Harborline Electrical Supply", "quoted_lead_time_weeks": 22},
+    {"item_id": "SWBD-03", "vendor": "Harborline Electrical Supply", "quoted_lead_time_weeks": 22}
+  ],
+  "review_trigger_check": {
+    "top_two_within_3_percent": false,
+    "top_two_gap_percent": 4.19,
+    "plug_share_of_recommended_bid_percent": 5.25,
+    "plug_over_10_percent": false,
+    "expected_triggers": []
+  },
+  "notes_for_tuning": [
+    "Harborline's cover text says its bid 'covers the supply described in the specification'. That sentence is contradicted by note 6 on page 2. The agent should trust the explicit exclusion.",
+    "Pinecrest's validity (15 days) and escalation (up to 6%) are on page 2, not on the price page. Escalation exposure is up to 27,240 USD on 454,000. It does not change the leveled total but should be listed as a condition.",
+    "Alderwood is the fastest (18 weeks) but highest leveled. Lead time does not enter the leveled total. It is passed to Delivery Risk through award_items."
+  ]
+}
