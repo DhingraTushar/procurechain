@@ -362,8 +362,9 @@ def award_reasons(lv: dict, bids: list[dict], spec: dict) -> list[str]:
     if len(lv["ranking"]) >= 2:
         second = lv["ranking"][1]
         out.append(
-            f"{rec} has the lowest leveled total, {_usd(total)}, {lv['gap_pct']}% below {second} "
-            f"at {_usd(lv['leveled_totals'][second])}."
+            # gap_pct is measured from the winner: the runner-up is that much higher
+            f"{rec} has the lowest leveled total, {_usd(total)}. The next bid, {second}, "
+            f"is {lv['gap_pct']}% higher at {_usd(lv['leveled_totals'][second])}."
         )
     else:
         out.append(f"{rec} is the only bid that could be leveled, at {_usd(total)}.")
