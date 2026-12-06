@@ -142,7 +142,7 @@ Bid leveling asked for review because the top two leveled totals were 2.5% apart
 Compliance returned "Revise and resubmit" for ATS-01 (withstand rating 50 kA deviates, UL 1008 missing).
 
 For comparison, the dev set (scenario A, which we tuned on) gives the expected answer on every check in
-`data/scenario_a/README.md` and `data/README.md`: Northwind at a leveled 332,750 USD, 2.78% below Pinecrest,
+`data/scenario_a/README.md` and `data/README.md`: Northwind at a leveled 332,750 USD, with Pinecrest 2.78% higher,
 and SWBD-01 moving to High risk after compliance returns "Revise and resubmit".
 
 ## Data

@@ -175,6 +175,7 @@ def test_reasons_use_only_computed_numbers():
     bids = [{**x, "lead": 16.0, "findings": []} for x in (NORTHWIND, PINECREST, ALDERWOOD)]
     reasons = award_reasons(lv, bids, {"max_lead_time_weeks": 18.0})
     assert reasons[0].startswith("Northwind has the lowest leveled total, 332,750 USD")
+    assert "Pinecrest, is 2.78% higher at 342,000 USD" in reasons[0]
     assert any("SCP-05 (20,250 USD)" in r for r in reasons)
     assert any("within the spec's 18-week limit" in r for r in reasons)
     assert 3 <= len(reasons) <= 5
