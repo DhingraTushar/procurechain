@@ -110,6 +110,8 @@ For every scope item in the list you are given, return exactly one line with tha
   by others or not included. A specific note overrides a general claim such as "covers the complete scope".
 - "Not mentioned": the bid says nothing about it. Use page null and an empty quote.
 price is the amount the bid states for that scope item alone, as a plain number, or null if none is stated.
+When a line has a price, its quote must contain that amount exactly as printed, so quote the whole price row,
+for example "SCP-01 Main switchboard SWBD-01, 2000 A ... 125,000". Do the same for the total bid price.
 Also give the vendor name exactly as written, the total bid price, the quoted lead time in weeks and the
 price validity in days.
 terms: every exclusion, and every condition that restricts the price or the scope or falls short of the
