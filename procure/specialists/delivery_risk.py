@@ -77,7 +77,7 @@ def _verify_row(c: Citation, df: pd.DataFrame) -> Citation:
 
 
 def _vendor_key(name: str) -> str:
-    # "Harborline Electrical Supply (fictional)" and "Harborline Electrical Supply" are the same vendor
+    # "Acme Electric (fictional)" and "Acme Electric" are the same vendor
     return re.sub(r"[^a-z0-9 ]", "", _norm(re.sub(r"\(fictional\)", "", str(name), flags=re.I))).strip()
 
 

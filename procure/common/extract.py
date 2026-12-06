@@ -1,7 +1,7 @@
 """Shared extraction helper for P2/P3: pdf -> cited, verified Findings.
 
 findings, pages, meta = extract_findings(
-    "data/scenario_a/bids/northwind.pdf",
+    "data/scenario_a/bids/<bid>.pdf",
     task="List every exclusion, including ones buried in notes or footnotes.",
     kind="exclusion",
     id_prefix="EXCL",
