@@ -15,7 +15,14 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
-from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import (
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 HERE = Path(__file__).parent
 SS = getSampleStyleSheet()
@@ -94,40 +101,90 @@ def build(path, footer_label, pages):
 def spec():
     scope = [
         ["Scope ID", "Required Scope Item", "Requirement"],
-        ["SCP-01", "Automatic Transfer Switch (ATS-01)", "1200 A, 4-pole, open-transition automatic transfer switch for the UPS input, per Section 2."],
-        ["SCP-02", "Automatic Transfer Switch (ATS-02)", "600 A, 4-pole, open-transition automatic transfer switch for mechanical loads, per Section 2."],
-        ["SCP-03", "Factory Testing", "Manufacturer's standard production tests plus witnessed transfer and timing tests before shipment."],
-        ["SCP-04", "Freight, Rigging and Unloading", "FOB destination delivery, unloading and setting each switch in place in the generator yard electrical room."],
-        ["SCP-05", "Field Start-Up and Commissioning", "Manufacturer field technician for controller programming, transfer testing under load and energization support."],
-        ["SCP-06", "Extended Warranty", "Minimum three (3) years parts and on-site labor from date of energization."],
+        [
+            "SCP-01",
+            "Automatic Transfer Switch (ATS-01)",
+            "1200 A, 4-pole, open-transition automatic transfer switch for the UPS input, per Section 2.",
+        ],
+        [
+            "SCP-02",
+            "Automatic Transfer Switch (ATS-02)",
+            "600 A, 4-pole, open-transition automatic transfer switch for mechanical loads, per Section 2.",
+        ],
+        [
+            "SCP-03",
+            "Factory Testing",
+            "Manufacturer's standard production tests plus witnessed transfer and timing tests before shipment.",
+        ],
+        [
+            "SCP-04",
+            "Freight, Rigging and Unloading",
+            "FOB destination delivery, unloading and setting each switch in place in the generator yard "
+            "electrical room.",
+        ],
+        [
+            "SCP-05",
+            "Field Start-Up and Commissioning",
+            "Manufacturer field technician for controller programming, transfer testing under load and "
+            "energization support.",
+        ],
+        [
+            "SCP-06",
+            "Extended Warranty",
+            "Minimum three (3) years parts and on-site labor from date of energization.",
+        ],
     ]
     reqs = [
         ["Req ID", "Parameter", "Requirement"],
         ["REQ-2.1.1", "System voltage", "480Y/277 VAC, 3-phase, 4-wire, 60 Hz"],
         ["REQ-2.1.2", "Continuous current, ATS-01", "1200 A"],
         ["REQ-2.1.3", "Continuous current, ATS-02", "600 A"],
-        ["REQ-2.1.4", "Withstand and closing rating (WCR)", "Not less than 65 kA RMS symmetrical at 480 VAC"],
+        [
+            "REQ-2.1.4",
+            "Withstand and closing rating (WCR)",
+            "Not less than 65 kA RMS symmetrical at 480 VAC",
+        ],
         ["REQ-2.1.5", "Poles / neutral", "4-pole, switched neutral"],
         ["REQ-2.1.6", "Listing", "UL 1008 listed for emergency and standby systems"],
         ["REQ-2.1.7", "Enclosure", "NEMA Type 1, indoor"],
-        ["REQ-3.1.1", "Controller communications", "Modbus TCP/IP port for the building management system"],
+        [
+            "REQ-3.1.1",
+            "Controller communications",
+            "Modbus TCP/IP port for the building management system",
+        ],
         ["REQ-3.1.2", "Engine start time delay", "Adjustable, 0 to 10 seconds"],
-        ["REQ-3.1.3", "Seismic qualification", "Certified to the project seismic criteria; certificate to state the S_DS value"],
+        [
+            "REQ-3.1.3",
+            "Seismic qualification",
+            "Certified to the project seismic criteria; certificate to state the S_DS value",
+        ],
     ]
     page1 = [
         p(f"{SECTION} - Automatic Transfer Switches", H1),
-        p(f"Package ID: {PKG} | Project: Data Center Build - Phase 1 | Revision: Rev 0 (Baseline)", SMALL),
-        p("Fictional sample specification. Adapted in structure from public UFGS Division 26 electrical "
-          "specifications (WBDG); all company names and project identifiers are fictional.", SMALL),
+        p(
+            f"Package ID: {PKG} | Project: Data Center Build - Phase 1 | Revision: Rev 0 (Baseline)",
+            SMALL,
+        ),
+        p(
+            "Fictional sample specification. Adapted in structure from public UFGS Division 26 electrical "
+            "specifications (WBDG); all company names and project identifiers are fictional.",
+            SMALL,
+        ),
         p("1. General and Commercial Requirements", H2),
-        p(f"1.1 Package Summary: Furnish, test, deliver, set in place and commission two (2) automatic transfer "
-          f"switches for the Phase 1 generator plant under Package {PKG}."),
+        p(
+            f"1.1 Package Summary: Furnish, test, deliver, set in place and commission two (2) automatic transfer "
+            f"switches for the Phase 1 generator plant under Package {PKG}."
+        ),
         table(scope, [0.8, 2.0, 3.8]),
-        p("1.2 Commercial Bidding Rules: Proposals shall hold firm pricing for a minimum of 60 calendar days "
-          "from the bid date. Escalation tied to copper, steel or other commodity indices is not accepted."),
+        p(
+            "1.2 Commercial Bidding Rules: Proposals shall hold firm pricing for a minimum of 60 calendar days "
+            "from the bid date. Escalation tied to copper, steel or other commodity indices is not accepted."
+        ),
         p("1.3 Delivery: Equipment shall be delivered to site within 16 weeks of purchase order release."),
-        p("1.4 Bid Form: Price every scope item SCP-01 to SCP-06 separately. Any exclusion or qualification "
-          "must be listed by scope ID."),
+        p(
+            "1.4 Bid Form: Price every scope item SCP-01 to SCP-06 separately. Any exclusion or qualification "
+            "must be listed by scope ID."
+        ),
     ]
     page2 = [
         p("2. Equipment Requirements", H2),
@@ -135,8 +192,10 @@ def spec():
         table(reqs, [0.9, 2.2, 3.5]),
         Spacer(1, 6),
         p("3. Submittals", H2),
-        p("Product data sheets for ATS-01 and ATS-02 are due within 2 weeks of award. Submittals that deviate "
-          "from Section 2 will be returned for revision and resubmission."),
+        p(
+            "Product data sheets for ATS-01 and ATS-02 are due within 2 weeks of award. Submittals that deviate "
+            "from Section 2 will be returned for revision and resubmission."
+        ),
     ]
     build(HERE / "spec.pdf", f"{SECTION} - {PKG} - FICTIONAL SAMPLE", [page1, page2])
 
@@ -147,7 +206,10 @@ def spec():
 def bid_header(company, bid_no):
     return [
         p(company, H1),
-        p("Fictional company - sample data prepared for the Kaya AI Grand Challenge", SMALL),
+        p(
+            "Fictional company - sample data prepared for the Kaya AI Grand Challenge",
+            SMALL,
+        ),
         p(f"Bid No. {bid_no} | Date: {BID_DATE}", SMALL),
         p(TO_LINE, SMALL),
         Spacer(1, 6),
@@ -156,9 +218,21 @@ def bid_header(company, bid_no):
 
 def bluestone():
     rows = [
-        ("SCP-01", "Automatic transfer switch ATS-01, 1200 A, 4-pole, 480Y/277 V", 74000),
-        ("SCP-02", "Automatic transfer switch ATS-02, 600 A, 4-pole, 480Y/277 V", 43000),
-        ("SCP-03", "Factory production tests and witnessed transfer/timing tests", 6000),
+        (
+            "SCP-01",
+            "Automatic transfer switch ATS-01, 1200 A, 4-pole, 480Y/277 V",
+            74000,
+        ),
+        (
+            "SCP-02",
+            "Automatic transfer switch ATS-02, 600 A, 4-pole, 480Y/277 V",
+            43000,
+        ),
+        (
+            "SCP-03",
+            "Factory production tests and witnessed transfer/timing tests",
+            6000,
+        ),
         ("SCP-04", "Freight FOB destination, unloading and setting in place", 8000),
         ("SCP-05", "Field start-up, controller programming and commissioning", 12000),
         ("SCP-06", "Extended warranty, 3 years parts and on-site labor", 7000),
@@ -178,8 +252,11 @@ def bluestone():
         p("2. Field technician visits are based on two site trips; additional trips at standard daily rates."),
         p("3. Submittal data sheets will be issued within ten working days of award."),
     ]
-    build(HERE / "bids" / "bid_bluestone.pdf", "Bluestone Electrical Products - Bid BEP-2207 - FICTIONAL SAMPLE",
-          [page1, page2])
+    build(
+        HERE / "bids" / "bid_bluestone.pdf",
+        "Bluestone Electrical Products - Bid BEP-2207 - FICTIONAL SAMPLE",
+        [page1, page2],
+    )
 
 
 def kestrel():
@@ -202,12 +279,17 @@ def kestrel():
     page2 = [
         p("Notes and Qualifications", H2),
         p("1. Prices are in USD and exclude local taxes."),
-        p("2. Start-up and commissioning are by others and are not part of this offer. A Kestrel technician can "
-          "be provided under a separate service order."),
+        p(
+            "2. Start-up and commissioning are by others and are not part of this offer. A Kestrel technician can "
+            "be provided under a separate service order."
+        ),
         p("3. Drawings for approval will be issued two weeks after order."),
     ]
-    build(HERE / "bids" / "bid_kestrel.pdf", "Kestrel Power Controls - Bid KPC-11-094 - FICTIONAL SAMPLE",
-          [page1, page2])
+    build(
+        HERE / "bids" / "bid_kestrel.pdf",
+        "Kestrel Power Controls - Bid KPC-11-094 - FICTIONAL SAMPLE",
+        [page1, page2],
+    )
 
 
 def redfern():
@@ -233,8 +315,11 @@ def redfern():
         p("Payment: 30% advance, balance before dispatch."),
         p("Delivery dates are subject to confirmation at the time of order."),
     ]
-    build(HERE / "bids" / "bid_redfern.pdf", "Redfern Controls Ltd. - Bid RCL/Q/5531 - FICTIONAL SAMPLE",
-          [page1, page2])
+    build(
+        HERE / "bids" / "bid_redfern.pdf",
+        "Redfern Controls Ltd. - Bid RCL/Q/5531 - FICTIONAL SAMPLE",
+        [page1, page2],
+    )
 
 
 # ---------------------------------------------------------------- submittal
@@ -260,14 +345,21 @@ def submittal_ats01():
         "Seismic: certified to IBC 2021, S_DS = 1.5 g",
         "Testing: standard production tests per manufacturer procedure",
     ]
-    page = [p(lines[0], H1)] + [p(t, SMALL) for t in lines[1:]] + [
-        p("1. ELECTRICAL RATINGS & CONSTRUCTION", H2),
-        *[p(f"- {t}") for t in ratings],
-        p("2. CONTROLS, QUALIFICATION & TESTING", H2),
-        *[p(f"- {t}") for t in controls],
-    ]
-    build(HERE / "submittals" / "ATS-01.pdf", "Bluestone Electrical Products - ATS-01 submittal - FICTIONAL SAMPLE",
-          [page])
+    page = (
+        [p(lines[0], H1)]
+        + [p(t, SMALL) for t in lines[1:]]
+        + [
+            p("1. ELECTRICAL RATINGS & CONSTRUCTION", H2),
+            *[p(f"- {t}") for t in ratings],
+            p("2. CONTROLS, QUALIFICATION & TESTING", H2),
+            *[p(f"- {t}") for t in controls],
+        ]
+    )
+    build(
+        HERE / "submittals" / "ATS-01.pdf",
+        "Bluestone Electrical Products - ATS-01 submittal - FICTIONAL SAMPLE",
+        [page],
+    )
 
 
 if __name__ == "__main__":
