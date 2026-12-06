@@ -6,8 +6,7 @@ PKG-ELEC-01,PO-4507,PNL-01,400 A panelboards (qty 6),Kestrel Power Systems (fict
 PKG-ELEC-01,PO-4520,UPS-01,500 kVA UPS with battery cabinets,Indus Critical Power (fictional),2026-09-01,20,2027-01-19,In production,2026-10-20
 PKG-ELEC-01,PO-4506,BUS-01,800 A plug-in busway,Kestrel Power Systems (fictional),2026-10-01,14,2027-01-07,Released,2026-11-29
 PKG-ELEC-01,PO-4530,PDU-01,Rack PDUs (qty 8),Indus Critical Power (fictional),2026-10-10,12,2027-01-02,In production,2026-12-02
-PKG-ELEC-01,PO-4501,SWBD-01,"LV switchboard SWBD-01, 2000 A, 480Y/277 V, 65 kA",Harborline Electrical Supply (fictional),2026-10-26,22,2027-03-29,In production,2026-11-28
+PKG-ELEC-01,PO-4501,SWBD-01,"LV switchboard SWBD-01, 2000 A, 480Y/277 V, 65 kA",Northwind Electrical Supply (fictional),2026-10-26,16,2027-03-29,In production,2026-11-28
 PKG-ELEC-01,PO-4510,GEN-01,2 MW diesel standby generator,Ridgeline Generator Co. (fictional),2026-08-01,40,2027-05-08,In production,2026-12-01
-PKG-ELEC-01,PO-4502,SWBD-02,"LV switchboard SWBD-02, 2000 A, 480Y/277 V, 65 kA",Harborline Electrical Supply (fictional),2026-10-26,22,2026-09-20,In production,2026-11-30
-PKG-ELEC-01,PO-4509,SWBD-03,"LV switchboard SWBD-03, 2000 A, 480Y/277 V, 65 kA",Harborline Electrical Supply (fictional),2026-10-26,22,2027-03-29,In production,2026-12-01
+PKG-ELEC-01,PO-4502,SWBD-02,"LV switchboard SWBD-02, 800 A, 480Y/277 V, 65 kA",Northwind Electrical Supply (fictional),2026-10-26,16,2026-09-20,In production,2026-11-30
 PKG-ELEC-01,PO-4505,XFMR-01,2500 kVA pad-mounted transformer,Bluepeak Transformers (fictional),2026-07-01,52,2027-06-30,Awaiting materials,2026-11-25
