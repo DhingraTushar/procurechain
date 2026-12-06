@@ -10,5 +10,4 @@ PKG-ELEC-01,A-1110,Install automatic transfer switch,ATS-01,2027-04-01,3
 PKG-ELEC-01,A-1010,Set and terminate main LV switchboard SWBD-01,SWBD-01,2027-04-12,0
 PKG-ELEC-01,A-1100,Set standby generator on pad,GEN-01,2027-04-20,0
 PKG-ELEC-01,A-1020,Set LV switchboard SWBD-02,SWBD-02,2027-04-26,8
-PKG-ELEC-01,A-1025,Set LV switchboard SWBD-03,SWBD-03,2027-05-24,14
 PKG-ELEC-01,A-1050,Set pad-mounted transformer,XFMR-01,2027-06-01,10

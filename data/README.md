@@ -11,8 +11,8 @@ One data-centre electrical package, `PKG-ELEC-01`, as of **2026-12-06**.
 
 | File | What it is | How it was made |
 |---|---|---|
-| `schedule.csv` | 13 schedule activities, each needing one item (`item_id`), with need-by date and total float | Written by hand. Activity names and sequence follow a typical data-hall electrical fit-out |
-| `po.csv` | 12 purchase orders (one item deliberately has no PO) | Written by hand. Lead times are illustrative round numbers, **not** market data |
+| `schedule.csv` | 12 schedule activities, each needing one item (`item_id`), with need-by date and total float | Written by hand. Activity names and sequence follow a typical data-hall electrical fit-out |
+| `po.csv` | 11 purchase orders (one item deliberately has no PO) | Written by hand. Lead times are illustrative round numbers, **not** market data |
 | `spec.pdf`, `bids/`, `submittals/` | Bid Leveling and Compliance inputs | See `scenario_a/README.md` (P2) and the submittal notes (P3) |
 
 ### Planted situations in `schedule.csv` + `po.csv` (the answer key for scenario A)
@@ -26,13 +26,14 @@ One data-centre electrical package, `PKG-ELEC-01`, as of **2026-12-06**.
 | SWBD-02 | Promised ship date is before the order date | Flagged as contradictory, sent to a human |
 | UPS-01 | Last vendor update 47 days old | Stale; Medium, range straddles need-by |
 | GND-01, PNL-01 | Already delivered | Low |
-| CT-01, CBL-01, BUS-01, PDU-01, SWBD-03 | Comfortable slack | Low |
+| CT-01, CBL-01, BUS-01, PDU-01 | Comfortable slack | Low |
 
 ## Item IDs shared across the suite
 
-The switchboards match the Bid Leveling data: **`SWBD-01`, `SWBD-02`, `SWBD-03`** (2000 A, 480Y/277 V, 65 kA),
-awarded to *Harborline Electrical Supply (fictional)* at the quoted 22 weeks. Bids are dated 12 Oct 2026, so the
-three switchboard POs (PO-4501, PO-4502, PO-4509) are dated 2026-10-26. `SWBD-01` is also the item with a
+The switchboards match the Bid Leveling data: **`SWBD-01`** (2000 A main) and **`SWBD-02`** (800 A distribution),
+both 480Y/277 V, 65 kA, awarded to *Northwind Electrical Supply (fictional)* at its quoted 16 weeks. Bids are dated
+12 Oct 2026, so the two switchboard POs (PO-4501, PO-4502) are dated 2026-10-26. SWBD-01's promised ship date
+(2027-03-29) is later than the quote implies; the PO date, not the quote, drives its risk. `SWBD-01` is also the item with a
 submittal in `submittals/`, so all three specialists link up on it. When comparing vendors, Delivery Risk ignores
 the "(fictional)" tag and punctuation.
 

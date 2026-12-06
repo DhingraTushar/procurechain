@@ -37,7 +37,7 @@ def test_no_po_contradiction_and_stale_are_flagged():
 
 def test_delivered_and_comfortable_items_are_low():
     it = _items(run(PKG, SCHED, PO, as_of=AS_OF))
-    for iid in ("GND-01", "PNL-01", "CT-01", "CBL-01", "BUS-01", "PDU-01", "SWBD-03"):
+    for iid in ("GND-01", "PNL-01", "CT-01", "CBL-01", "BUS-01", "PDU-01"):
         assert it[iid]["risk"] == "Low", iid
 
 
@@ -82,17 +82,17 @@ def test_bid_award_gives_no_po_item_an_if_ordered_today_date():
 
 
 def test_awarded_vendor_matches_po_vendor_without_fictional_tag():
-    # bid leveling writes "Harborline Electrical Supply"; po.csv adds "(fictional)"
+    # bid leveling writes "Northwind Electrical Supply"; po.csv adds "(fictional)"
     bid = {
         "summary": {
             "award_items": [
-                {"item_id": f"SWBD-0{i}", "vendor": "Harborline Electrical Supply", "quoted_lead_time_weeks": 22}
-                for i in (1, 2, 3)
+                {"item_id": f"SWBD-0{i}", "vendor": "Northwind Electrical Supply", "quoted_lead_time_weeks": 16}
+                for i in (1, 2)
             ]
         }
     }
     it = _items(run(PKG, SCHED, PO, bid_result=bid, as_of=AS_OF))
-    for iid in ("SWBD-01", "SWBD-02", "SWBD-03"):
+    for iid in ("SWBD-01", "SWBD-02"):
         assert not any("differs from awarded vendor" in r for r in it[iid]["review_reasons"]), iid
 
 
