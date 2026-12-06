@@ -1,0 +1,7 @@
+package_id,po_id,item_id,description,vendor,order_date,quoted_lead_time_weeks,promised_ship_date,status,last_update_date
+PKG-ELEC-02,PO-5201,GND-02,Grounding conductors for generator yard,Konkan Wire & Cable (fictional),2026-09-14,5,2026-10-19,Delivered,2026-10-22
+PKG-ELEC-02,PO-5204,CBL-02,LV feeder cable 4C 185 sq mm,Konkan Wire & Cable (fictional),2026-10-05,10,2026-12-14,In production,2026-11-02
+PKG-ELEC-02,PO-5206,CT-02,Perforated cable tray 450 mm,Konkan Wire & Cable (fictional),2026-10-26,7,2026-12-14,In production,2026-12-01
+PKG-ELEC-02,PO-5209,ATS-01,1200 A automatic transfer switch,Bluestone Electrical Products (fictional),2026-11-09,14,2027-02-15,Submittal review,2026-12-02
+PKG-ELEC-02,PO-5210,ATS-02,600 A automatic transfer switch,Bluestone Electrical Products (fictional),2026-11-09,14,2027-02-15,Submittal review,2026-12-02
+PKG-ELEC-02,PO-5212,PNL-01,Generator auxiliary panelboard 225 A,Deccan Panel Works (fictional),2026-11-23,12,2027-02-15,Ordered,2026-11-25
