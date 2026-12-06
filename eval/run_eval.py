@@ -19,9 +19,16 @@ Any section can be left out if that specialist isn't being scored.
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from rapidfuzz import fuzz
+
+
+def _vendor(name: str | None) -> str:
+    # bids print "Acme Ltd (fictional)", answer files may say "Acme Ltd": same vendor
+    name = re.sub(r"\(fictional\)", "", name or "", flags=re.I)
+    return " ".join(re.sub(r"[^a-z0-9 ]", " ", name.lower()).split())
 
 
 def _results(report: dict, name: str) -> list[dict]:
@@ -38,9 +45,9 @@ def score_bids(report: dict, gold: dict) -> dict:
     texts += [c["quote"].lower() for f in bid["findings"] for c in f["citations"]]
     planted = gold.get("planted_issues", [])
     found = [p for p in planted if any(fuzz.partial_ratio(p.lower(), t) >= 80 for t in texts)]
-    picked = (bid["summary"].get("recommended_vendor") or "").strip().lower()
+    picked = bid["summary"].get("recommended_vendor")
     return {
-        "bid_vendor_correct": picked == gold.get("recommended_vendor", "").strip().lower(),
+        "bid_vendor_correct": bool(picked) and _vendor(picked) == _vendor(gold.get("recommended_vendor")),
         "bid_issues_found": f"{len(found)}/{len(planted)}",
     }
 
