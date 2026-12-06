@@ -100,6 +100,8 @@ List every scope item that bidders must price, using the specification's own sco
 item_id is the equipment tag a scope item covers (for example SWBD-01) if the spec names one, else null.
 Also give the minimum price validity in days and the latest delivery in weeks, if the spec states them.
 For every value give the page number and a quote copied exactly from that page (25 words max).
+For a scope item, quote only its scope ID and name as printed on one line, for example "SCP-01 Main Switchboard":
+table cells often wrap, and a longer quote can run across rows.
 If the spec does not state something, return null. Never invent anything."""
 
 BID_SYSTEM = """You are a senior construction estimator leveling bids.
@@ -138,6 +140,19 @@ def _cite(path: str, pages: dict[int, str], page: int | None, quote: str) -> Cit
 
 def _ok(c: Citation | None) -> bool:
     return c is not None and c.verified
+
+
+def scope_cite(path: str, pages: dict[int, str], s: SpecScopeItem) -> Citation | None:
+    """The model's quote, or else the cited page's line that starts with the scope ID.
+
+    Spec scope tables wrap item names across rows, so the full name often is not one string in the
+    extracted text. The fallback quote is still copied from the page, so it can only point at real text.
+    """
+    c = _cite(path, pages, s.page, s.quote)
+    if _ok(c):
+        return c
+    line = next((ln.strip() for ln in pages.get(s.page, "").splitlines() if ln.strip().startswith(s.scope_id)), "")
+    return _cite(path, pages, s.page, line)
 
 
 def numbers_in(text: str) -> set[float]:
@@ -398,12 +413,12 @@ def _run(package_id: str, spec_pdf: str, bid_pdfs: list[str], meta: dict, t0: fl
     _add_meta(meta, m)
     scope = []
     for s in spec.scope_items:  # only scope items we can find in the spec are used
-        if _ok(_cite(spec_pdf, spec_pages, s.page, s.quote)) and s.scope_id not in {x.scope_id for x in scope}:
+        if _ok(scope_cite(spec_pdf, spec_pages, s)) and s.scope_id not in {x.scope_id for x in scope}:
             scope.append(s)
     if not scope:
         meta["latency_s"] = time.time() - t0
         return _fallback(package_id, "no verifiable scope items found in the spec", meta)
-    scope_cite = {s.scope_id: _cite(spec_pdf, spec_pages, s.page, s.quote) for s in scope}
+    scope_cites = {s.scope_id: scope_cite(spec_pdf, spec_pages, s) for s in scope}
 
     lead_limit_cite = _cite(spec_pdf, spec_pages, spec.lead_time_page, spec.lead_time_quote)
     validity_min_cite = _cite(spec_pdf, spec_pages, spec.validity_page, spec.validity_quote)
@@ -437,7 +452,7 @@ def _run(package_id: str, spec_pdf: str, bid_pdfs: list[str], meta: dict, t0: fl
         review += b["issues"]
         for s in scope_ids:
             if b["lines"][s]["status"] == "Not mentioned":
-                cites = [scope_cite[s]]
+                cites = [scope_cites[s]]
                 findings.append(
                     Finding(
                         id=f"BID{n}-MISS-{s}",

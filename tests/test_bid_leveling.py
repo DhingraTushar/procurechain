@@ -12,6 +12,7 @@ from procure.specialists.bid_leveling import (
     level,
     numbers_in,
     run,
+    scope_cite,
 )
 
 SCOPE = ["SCP-01", "SCP-02", "SCP-03", "SCP-04", "SCP-05", "SCP-06"]
@@ -184,3 +185,12 @@ def test_bad_input_goes_to_a_person_without_calling_the_model(bids):
     res = run("PKG", "missing-spec.pdf", bids)
     assert res.needs_human_review and res.confidence == 0.0
     assert {"recommended_vendor", "award_items"} <= res.summary.keys()
+
+
+def test_scope_cite_falls_back_to_the_line_with_the_scope_id():
+    pages = {1: "Scope ID Item\nSCP-04 Freight, Rigging and FOB Destination delivery\nUnloading crane unloading"}
+    wrapped = SpecScopeItem(scope_id="SCP-04", name="Freight", page=1, quote="SCP-04 Freight, Rigging and Unloading")
+    c = scope_cite("spec.pdf", pages, wrapped)
+    assert c.verified and c.quote.startswith("SCP-04 Freight")
+    invented = SpecScopeItem(scope_id="SCP-09", name="Spare parts", page=1, quote="SCP-09 Spare parts")
+    assert scope_cite("spec.pdf", pages, invented) is None
