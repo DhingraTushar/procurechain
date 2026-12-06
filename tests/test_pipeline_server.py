@@ -38,11 +38,7 @@ def scenario(tmp_path):
 def test_handoff_readers():
     bid = result(
         "bid_leveling",
-        {
-            "award_items": [
-                {"item_id": "GEN-01", "vendor": "V", "quoted_lead_time_weeks": 30}
-            ]
-        },
+        {"award_items": [{"item_id": "GEN-01", "vendor": "V", "quoted_lead_time_weeks": 30}]},
     )
     assert award_items(bid.model_dump())[0].quoted_lead_time_weeks == 30
 
@@ -76,9 +72,7 @@ def test_pipeline_passes_results_along(scenario, tmp_path, monkeypatch):
     bid_summary = {"recommended_vendor": "V", "award_items": []}
     sub_summary = {"item_id": "GEN-01", "item_status": "Approve"}
     monkeypatch.setattr(pipeline.bid_leveling, "run", fake("bid_leveling", bid_summary))
-    monkeypatch.setattr(
-        pipeline.submittal_compliance, "run", fake("submittal_compliance", sub_summary)
-    )
+    monkeypatch.setattr(pipeline.submittal_compliance, "run", fake("submittal_compliance", sub_summary))
     monkeypatch.setattr(pipeline.delivery_risk, "run", fake_risk)
 
     rep = pipeline.run(str(scenario), out_dir=str(tmp_path / "out"))
