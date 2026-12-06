@@ -28,6 +28,8 @@ def _get_client():
         _client = OpenAI(
             base_url=os.getenv("LLM_BASE_URL") or None,
             api_key=os.getenv("LLM_API_KEY") or "missing",
+            timeout=90,  # free tier can hang; fail loudly instead
+            max_retries=2,
         )
     return _client
 
