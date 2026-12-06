@@ -93,3 +93,15 @@ def test_missing_sections_are_skipped():
     s = score(make_report(), {})
     assert "bid_vendor_correct" not in s
     assert "citations_verified" in s
+
+
+def test_vendor_match_ignores_fictional_tag_and_case():
+    report = make_report()
+    report["results"][0]["summary"]["recommended_vendor"] = "PINECREST SUPPLY"
+    assert score(report, GOLD)["bid_vendor_correct"] is True
+
+    report["results"][0]["summary"]["recommended_vendor"] = "Pinecrest Supply Co (fictional)"
+    assert score(report, GOLD)["bid_vendor_correct"] is False
+
+    report["results"][0]["summary"]["recommended_vendor"] = None
+    assert score(report, GOLD)["bid_vendor_correct"] is False

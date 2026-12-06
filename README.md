@@ -16,8 +16,8 @@ verdict from compliance, so a rejected submittal moves that item up the list.
 ```bash
 git clone https://github.com/DhingraTushar/procurechain.git
 cd procurechain
-python3 -m venv .venv
-source .venv/bin/activate        # Windows Git Bash: source .venv/Scripts/activate
+python3 -m venv .venv            # Windows: python -m venv .venv
+source .venv/bin/activate        # Windows Git Bash: source .venv/Scripts/activate, PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 cp .env.example .env             # fill in endpoint, key, model
 ```
@@ -34,6 +34,12 @@ PRICE_OUT_PER_MTOK=9.00
 
 `python -m scripts.smoke_llm` makes one small call to check the setup.
 
+Delivery risk needs no key, so this works straight after `pip install`:
+
+```bash
+python -m procure.specialists.delivery_risk data/scenario_a
+```
+
 ## Run
 
 ```bash
@@ -43,6 +49,37 @@ npx @modelcontextprotocol/inspector python -m procure.server
 ```
 
 Each step's raw output is also saved under `out/runs/<run_id>/`.
+
+`scenario.json` holds the package id and the date the schedule and POs describe (`as_of`, 2026-12-06 for both
+scenarios). Delivery risk measures slack and stale updates from that date, so a run next month gives the same
+answer as ours.
+
+## Connecting from another agent (MCP)
+
+`python -m procure.server` starts an MCP server over stdio. Any MCP client can start it; for example, in a
+client that reads an `mcpServers` config:
+
+```json
+{
+  "mcpServers": {
+    "procurechain": {
+      "command": "/path/to/procurechain/.venv/bin/python",
+      "args": ["-m", "procure.server"],
+      "cwd": "/path/to/procurechain"
+    }
+  }
+}
+```
+
+| Tool | Inputs | Hands on |
+|---|---|---|
+| `level_bids` | `package_id`, `spec_pdf`, `bid_pdfs` (3 or more) | `summary.recommended_vendor`, `summary.award_items` |
+| `check_submittal` | `package_id`, `item_id`, `spec_pdf`, `submittal_pdf`, optional `awarded_vendor` | `summary.item_id`, `summary.item_status` |
+| `assess_delivery_risk` | `package_id`, `schedule_csv`, `po_csv`, optional `bid_result`, `submittal_results`, `as_of` | `summary.ranked_items`, `summary.assumptions` |
+| `run_package_review` | `scenario_dir` | all three results plus totals |
+
+Paths are relative to the repo folder. `bid_result` and `submittal_results` take the JSON the other two tools
+return, unchanged.
 
 ## Output
 
@@ -87,7 +124,7 @@ We ran it once, on run `20261206-124024-eb4767`:
 
 | Metric | Result |
 |---|---|
-| Recommended vendor | Bluestone Electrical Products (correct; scored False, see below) |
+| Recommended vendor | Bluestone Electrical Products (correct; the scorer read False, see below) |
 | Planted bid issues found | 4/4 |
 | Compliance verdicts correct (ATS-01) | 4/4 |
 | Planted late items in the top 3 | 2/2 |
@@ -95,9 +132,11 @@ We ran it once, on run `20261206-124024-eb4767`:
 | Specialists that asked for human review | 2/3 |
 | Total time / cost | 79.8 s / 0.053 USD |
 
-The scorer compares the vendor string exactly. The agent returned the name as printed in the bid,
-"Bluestone Electrical Products (fictional)", and the answer file has "Bluestone Electrical Products", so the
-metric reads False. We left both the answer file and the scorer as they were when the run happened.
+At the time of the run the scorer compared vendor names exactly. The agent returned the name as printed in the
+bid, "Bluestone Electrical Products (fictional)", and the answer file has "Bluestone Electrical Products", so the
+metric read False. We left the answer file and the table above as they were. After the run we changed the scorer
+to ignore the "(fictional)" tag, case and punctuation (the same rule delivery risk uses), which turns that
+check True. Neither the agents nor the answers changed.
 
 Bid leveling asked for review because the top two leveled totals were 2.5% apart (trigger: under 3%).
 Compliance returned "Revise and resubmit" for ATS-01 (withstand rating 50 kA deviates, UL 1008 missing).
@@ -133,4 +172,6 @@ No model calls; these run in CI.
 
 ## Team
 
-Tushar Dhingra, Tirth, Arjun, Vansh. IIT Bombay, Student division, Track 3.
+Tushar Dhingra, Tirth Sheth, Arjun, Vansh Goel. IIT Bombay, Student division, Track 3 (Vertical Agents).
+
+MIT licence, see [LICENSE](LICENSE).
