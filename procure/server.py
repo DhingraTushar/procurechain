@@ -46,14 +46,16 @@ def assess_delivery_risk(
     po_csv: str,
     bid_result: dict | None = None,
     submittal_results: list[dict] | None = None,
+    as_of: str | None = None,
 ) -> dict:
     """Rank the items most likely to hold up the project.
 
     Joins the schedule with purchase orders (plus level_bids / check_submittal
     output if given), returns an arrival range and slack per item with
-    suggested actions. Cites CSV rows.
+    suggested actions. Cites CSV rows. as_of (YYYY-MM-DD) is the status date
+    of the schedule and POs; leave it out to use today.
     """
-    return delivery_risk.run(package_id, schedule_csv, po_csv, bid_result, submittal_results).model_dump()
+    return delivery_risk.run(package_id, schedule_csv, po_csv, bid_result, submittal_results, as_of=as_of).model_dump()
 
 
 @mcp.tool()

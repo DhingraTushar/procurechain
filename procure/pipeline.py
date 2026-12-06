@@ -1,7 +1,7 @@
 """Runs the three specialists in order on one scenario folder.
 
 Expected layout:
-    scenario.json          {"package_id": "..."}
+    scenario.json          {"package_id": "...", "as_of": "YYYY-MM-DD"}  (as_of optional)
     spec.pdf
     bids/*.pdf
     submittals/<ITEM>.pdf  (file name = item id)
@@ -31,7 +31,11 @@ def run(scenario_dir: str, out_dir: str = "out") -> dict:
     sc = Path(scenario_dir)
     if not (sc / "scenario.json").exists():
         raise FileNotFoundError(f"no scenario.json in {sc}")
-    package_id = json.loads((sc / "scenario.json").read_text())["package_id"]
+    meta = json.loads((sc / "scenario.json").read_text())
+    package_id = meta["package_id"]
+    # the schedule and POs describe one day; without this, delivery risk would use the real date
+    # and the same scenario would give different slack (and stale flags) every time it is run
+    as_of = meta.get("as_of")
 
     run_id = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:6]
     log_dir = Path(out_dir) / "runs" / run_id  # every step's output kept for debugging
@@ -48,7 +52,10 @@ def run(scenario_dir: str, out_dir: str = "out") -> dict:
         subs.append(res)
         _save(log_dir / f"02_submittal_{pdf.stem}.json", res)
 
-    risk = delivery_risk.run(package_id, str(sc / "schedule.csv"), str(sc / "po.csv"), bid, subs).model_dump()
+    risk_kwargs = {"as_of": as_of} if as_of else {}
+    risk = delivery_risk.run(
+        package_id, str(sc / "schedule.csv"), str(sc / "po.csv"), bid, subs, **risk_kwargs
+    ).model_dump()
     _save(log_dir / "03_delivery_risk.json", risk)
 
     results = [bid, *subs, risk]
@@ -56,6 +63,7 @@ def run(scenario_dir: str, out_dir: str = "out") -> dict:
         "run_id": run_id,
         "package_id": package_id,
         "scenario": str(sc),
+        "as_of": as_of,
         "results": results,
         "needs_human_review": any(r["needs_human_review"] for r in results),
         "total_latency_s": round(time.time() - t0, 2),
