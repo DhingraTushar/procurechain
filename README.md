@@ -22,7 +22,17 @@ pip install -r requirements.txt
 cp .env.example .env             # fill in endpoint, key, model
 ```
 
-Works with any OpenAI-compatible endpoint. We used the Gemini API free tier.
+Works with any OpenAI-compatible endpoint. We used the Gemini API free tier:
+
+```
+LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+LLM_API_KEY=<your key>
+LLM_MODEL=gemini-3.5-flash
+PRICE_IN_PER_MTOK=1.50
+PRICE_OUT_PER_MTOK=9.00
+```
+
+`python -m scripts.smoke_llm` makes one small call to check the setup.
 
 ## Run
 
@@ -49,9 +59,20 @@ confidence are flagged for review. Arithmetic and ranking are done in Python, no
 `gemini-3.5-flash` by default. `gemini-4-hydrogen` also works but averaged ~96 s per call on the free tier
 when we tested, so we switched.
 
-TODO: table from `python -m scripts.measure data/scenario_a 3`
+One full run, from the saved metadata of each run (`out/runs/<run_id>/`):
 
-Cost figures use paid-tier list prices (Dec 2026); we ran on the free tier.
+| Specialist | Model | Model calls | Tokens in / out | Cost (USD) | Time, scenario A (s) | Time, holdout B (s) |
+|---|---|---|---|---|---|---|
+| Bid leveling (3 bids) | gemini-3.5-flash | 4 | 7,315 / 3,014 | 0.038 | 222.6 | 55.6 |
+| Submittal compliance (1 data sheet) | gemini-3.5-flash | 1 | 2,000 / 1,690 | 0.018 | 84.0 | 24.2 |
+| Delivery risk | none (Python) | 0 | 0 | 0 | 0.03 | 0.02 |
+| Whole package | | 5 | | 0.056 | 306.7 | 79.8 |
+
+Tokens and cost are from scenario A run `20261206-123409-c80072`; holdout run `20261206-124024-eb4767` cost
+0.053 USD. Cost figures use paid-tier list prices (Dec 2026, 1.50 / 9.00 USD per million tokens in / out); we
+ran on the free tier. Latency on the free tier varies a lot between runs: the same calls took three to four times
+as long in the scenario A run as in the holdout run. The free tier also allows 20 requests per day per project,
+which is about four full runs.
 
 ## Evaluation
 
@@ -62,7 +83,28 @@ Cost figures use paid-tier list prices (Dec 2026); we ran on the free tier.
 python -m eval.run_eval data/holdout_b eval/gold_b.json
 ```
 
-TODO: results
+We ran it once, on run `20261206-124024-eb4767`:
+
+| Metric | Result |
+|---|---|
+| Recommended vendor | Bluestone Electrical Products (correct; scored False, see below) |
+| Planted bid issues found | 4/4 |
+| Compliance verdicts correct (ATS-01) | 4/4 |
+| Planted late items in the top 3 | 2/2 |
+| Citations verified in the source | 47/47 |
+| Specialists that asked for human review | 2/3 |
+| Total time / cost | 79.8 s / 0.053 USD |
+
+The scorer compares the vendor string exactly. The agent returned the name as printed in the bid,
+"Bluestone Electrical Products (fictional)", and the answer file has "Bluestone Electrical Products", so the
+metric reads False. We left both the answer file and the scorer as they were when the run happened.
+
+Bid leveling asked for review because the top two leveled totals were 2.5% apart (trigger: under 3%).
+Compliance returned "Revise and resubmit" for ATS-01 (withstand rating 50 kA deviates, UL 1008 missing).
+
+For comparison, the dev set (scenario A, which we tuned on) gives the expected answer on every check in
+`data/scenario_a/README.md` and `data/README.md`: Northwind at a leveled 332,750 USD, 2.78% below Pinecrest,
+and SWBD-01 moving to High risk after compliance returns "Revise and resubmit".
 
 ## Data
 
@@ -81,8 +123,14 @@ No model calls; these run in CI.
 
 - Only tested on two synthetic packages.
 - Delivery risk buffers are fixed assumptions (listed in its output), not learned from real data.
-- TODO
+- Model output varies between runs. On scenario A, Flash sometimes quoted scope items across wrapped table rows,
+  so the quote failed verification and the item was dropped. We fixed this on the dev set before the holdout run
+  (short scope quotes, with a fallback to the line that starts with the scope ID), but other layouts may break
+  extraction in other ways. When a quote can't be verified, the item is marked Unclear and sent for review.
+- One submittal per item, and only PDF text: scanned documents and drawings are not read.
+- Vendor names are kept as printed, so the same company written two ways counts as two vendors in bid leveling.
+  Delivery risk ignores "(fictional)" and punctuation when it matches vendors.
 
 ## Team
 
-TODO: names, IIT Bombay
+Tushar Dhingra, Tirth, Arjun, Vansh. IIT Bombay, Student division, Track 3.
