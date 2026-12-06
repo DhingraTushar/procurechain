@@ -55,8 +55,8 @@ REQUIRED_PO_COLS = {"item_id", "vendor", "order_date", "quoted_lead_time_weeks"}
 # ---------------------------------------------------------------------------
 # Small helpers
 # ---------------------------------------------------------------------------
-# Table loading and row verification are kept here until procure/common has
-# docs.py and citations.py; then these two can be swapped for the shared ones.
+# Own loader instead of common.docs.load_table: every cell has to stay text
+# (dtype=str, blanks as ""), otherwise row quotes like "16" or "" stop matching.
 def _load_table(path: str) -> pd.DataFrame:
     # dtype=str keeps every cell exactly as written, so cited quotes match the file
     df = pd.read_csv(path, dtype=str) if path.endswith(".csv") else pd.read_excel(path, dtype=str)
@@ -484,7 +484,7 @@ def _cli() -> None:
     ap = argparse.ArgumentParser(description="Schedule & Delivery Risk specialist")
     ap.add_argument("scenario_dir")
     ap.add_argument("--package", default=None, help="default: package_id from scenario.json")
-    ap.add_argument("--as-of", default=None, help="YYYY-MM-DD (default: today)")
+    ap.add_argument("--as-of", default=None, help="YYYY-MM-DD (default: as_of in scenario.json, else today)")
     ap.add_argument("--bid-result", default=None, help="JSON file from Bid Leveling")
     ap.add_argument("--submittal-results", nargs="*", default=None, help="JSON files from Compliance")
     ap.add_argument("--json", action="store_true", help="print full JSON")
@@ -494,17 +494,17 @@ def _cli() -> None:
         with open(p, encoding="utf-8") as f:
             return json.load(f)
 
-    package = a.package
     scenario_json = os.path.join(a.scenario_dir, "scenario.json")
-    if package is None and os.path.exists(scenario_json):
-        package = load(scenario_json).get("package_id")
+    scenario = load(scenario_json) if os.path.exists(scenario_json) else {}
+    package = a.package or scenario.get("package_id")
+    as_of = a.as_of or scenario.get("as_of")
     res = run(
         package or "UNKNOWN",
         os.path.join(a.scenario_dir, "schedule.csv"),
         os.path.join(a.scenario_dir, "po.csv"),
         load(a.bid_result) if a.bid_result else None,
         [load(p) for p in a.submittal_results] if a.submittal_results else None,
-        as_of=a.as_of,
+        as_of=as_of,
     )
     if a.json:
         print(res.model_dump_json(indent=2))

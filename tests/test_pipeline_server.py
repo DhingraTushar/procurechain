@@ -107,3 +107,44 @@ def test_server_tools(monkeypatch):
         "run_package_review",
     }
     assert data["specialist"] == "bid_leveling"
+
+
+def test_pipeline_pins_the_scenario_date(scenario, tmp_path, monkeypatch):
+    (scenario / "scenario.json").write_text(json.dumps({"package_id": "PKG-T", "as_of": "2026-12-06"}))
+    seen = {}
+
+    def fake_risk(package_id, schedule, po, bid, subs, **kwargs):
+        seen.update(kwargs)
+        return result("delivery_risk", {"ranked_items": []}, package_id)
+
+    bid_summary = {"recommended_vendor": None, "award_items": []}
+    sub_summary = {"item_id": "GEN-01", "item_status": "Approve"}
+    monkeypatch.setattr(pipeline.bid_leveling, "run", fake("bid_leveling", bid_summary))
+    monkeypatch.setattr(pipeline.submittal_compliance, "run", fake("submittal_compliance", sub_summary))
+    monkeypatch.setattr(pipeline.delivery_risk, "run", fake_risk)
+
+    rep = pipeline.run(str(scenario), out_dir=str(tmp_path / "out"))
+    assert seen == {"as_of": "2026-12-06"} and rep["as_of"] == "2026-12-06"
+
+
+def test_scenarios_carry_a_status_date():
+    for sc in ("data/scenario_a", "data/holdout_b"):
+        meta = json.loads(open(f"{sc}/scenario.json", encoding="utf-8").read())
+        assert meta["as_of"] == "2026-12-06", sc
+
+
+def test_server_delivery_risk_takes_as_of():
+    args = {
+        "package_id": "PKG-ELEC-01",
+        "schedule_csv": "data/scenario_a/schedule.csv",
+        "po_csv": "data/scenario_a/po.csv",
+        "as_of": "2026-12-06",
+    }
+
+    async def go():
+        async with Client(server.mcp) as client:
+            return (await client.call_tool("assess_delivery_risk", args)).data
+
+    data = asyncio.run(go())
+    assert data["summary"]["as_of"] == "2026-12-06"
+    assert data["summary"]["counts"]["High"] == 3
