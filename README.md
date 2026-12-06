@@ -69,10 +69,10 @@ One full run, from the saved metadata of each run (`out/runs/<run_id>/`):
 | Whole package | | 5 | | 0.056 | 306.7 | 79.8 |
 
 Tokens and cost are from scenario A run `20261206-123409-c80072`; holdout run `20261206-124024-eb4767` cost
-0.053 USD. Cost figures use paid-tier list prices (Dec 2026, 1.50 / 9.00 USD per million tokens in / out); we ran
-on the free tier. Latency on the free tier varies a lot between runs: the same calls took three to four times as long in the
-scenario A run as in the holdout run. The free tier also allows 20 requests per day per project, which is
-about four full runs.
+0.053 USD. Cost figures use paid-tier list prices (Dec 2026, 1.50 / 9.00 USD per million tokens in / out); we
+ran on the free tier. Latency on the free tier varies a lot between runs: the same calls took three to four times
+as long in the scenario A run as in the holdout run. The free tier also allows 20 requests per day per project,
+which is about four full runs.
 
 ## Evaluation
 
