@@ -1,0 +1,19 @@
+{
+  "_note": "Answers for the holdout (scenario B), written before build_pdfs.py and before any agent ran on it.",
+  "bid_leveling": {
+    "recommended_vendor": "Bluestone Electrical Products",
+    "planted_issues": [
+      "Start-up and commissioning are by others",
+      "firm for thirty (30) calendar days",
+      "SCP-06",
+      "20 weeks"
+    ]
+  },
+  "submittal_compliance": [
+    {"item_id": "ATS-01", "match": "kA", "status": "Deviates"},
+    {"item_id": "ATS-01", "match": "1008", "status": "Missing"},
+    {"item_id": "ATS-01", "match": "NEMA", "status": "Complies"},
+    {"item_id": "ATS-01", "match": "480", "status": "Complies"}
+  ],
+  "delivery_risk": {"late_items": ["PNL-01", "ATS-01"]}
+}

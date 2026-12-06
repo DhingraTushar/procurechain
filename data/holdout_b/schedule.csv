@@ -1,0 +1,7 @@
+package_id,activity_id,name,item_id,need_by_date,total_float_days
+PKG-ELEC-02,B-2010,Install grounding in generator yard,GND-02,2026-12-15,5
+PKG-ELEC-02,B-2020,Install cable tray to generator room,CT-02,2027-01-18,8
+PKG-ELEC-02,B-2030,Pull feeders generator to UPS room,CBL-02,2027-02-01,6
+PKG-ELEC-02,B-2040,Set and terminate ATS-01 for UPS input,ATS-01,2027-02-26,0
+PKG-ELEC-02,B-2050,Set and terminate ATS-02 for mechanical loads,ATS-02,2027-04-12,15
+PKG-ELEC-02,B-2060,Install generator auxiliary panelboard,PNL-01,2027-02-01,0
