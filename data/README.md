@@ -7,7 +7,7 @@ can be mistaken for a real product.
 
 ## scenario_a/ (development set: we tuned on this)
 
-One data-centre electrical package, `PKG-ELEC-01`, as of **2026-12-06**.
+One data-centre electrical package, `PKG-ELEC-01`, as of **2026-12-06** (the `as_of` date in `scenario.json`).
 
 | File | What it is | How it was made |
 |---|---|---|
@@ -32,10 +32,15 @@ One data-centre electrical package, `PKG-ELEC-01`, as of **2026-12-06**.
 
 The switchboards match the Bid Leveling data: **`SWBD-01`** (2000 A main) and **`SWBD-02`** (800 A distribution),
 both 480Y/277 V, 65 kA, awarded to *Northwind Electrical Supply (fictional)* at its quoted 16 weeks. Bids are dated
-12 Oct 2026, so the two switchboard POs (PO-4501, PO-4502) are dated 2026-10-26. SWBD-01's promised ship date
-(2027-03-29) is later than the quote implies; the PO date, not the quote, drives its risk. `SWBD-01` is also the item with a
-submittal in `submittals/`, so all three specialists link up on it. When comparing vendors, Delivery Risk ignores
+12 Oct 2026, so the two switchboard POs (PO-4501, PO-4502) are dated 2026-10-26. The quote is 16 weeks from PO
+release to delivery on site, so SWBD-01 is promised to ship 2027-02-08 and lands about 2027-02-15 after the assumed
+7 days of transit, inside the spec's 18 weeks from notice to proceed. `SWBD-01` is also the item with a submittal in
+`submittals/`, so all three specialists link up on it. When comparing vendors, Delivery Risk ignores
 the "(fictional)" tag and punctuation.
+
+The spec says a "Revise and resubmit" adds a 2-week engineering re-review. Delivery Risk assumes 21 days for one
+resubmittal cycle: that review plus about a week for the vendor to revise the submittal (`resubmittal_days` in its
+`ASSUMPTIONS`, printed in every output).
 
 ## Public sources used
 
