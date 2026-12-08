@@ -93,6 +93,46 @@ def test_included_without_price_is_not_plugged():
     assert lv["plugs"]["A"] == {} and lv["leveled_totals"]["A"] == 100
 
 
+def lump_sum(total):
+    b = bid("LumpSum", {s: None for s in SCOPE})  # everything "Included", nothing priced by line
+    return {**b, "total": total}
+
+
+def test_lump_sum_bid_is_leveled_on_its_stated_total():
+    lv = level([lump_sum(340000.0), PINECREST, NORTHWIND], SCOPE)
+    assert lv["leveled_totals"]["LumpSum"] == 340000
+    assert lv["recommended_vendor"] == "Northwind"
+    assert any("LumpSum" in r and "stated total" in r for r in lv["review_reasons"])
+
+
+def test_lump_sum_bid_still_gets_plugs_for_excluded_items():
+    b = lump_sum(300000.0)
+    b["lines"]["SCP-05"] = {"status": "Excluded", "price": None}
+    lv = level([b, PINECREST], SCOPE)
+    assert lv["leveled_totals"]["LumpSum"] == 319500
+
+
+@pytest.mark.parametrize("status", ["Included", "Unclear"])
+def test_bid_with_no_usable_price_is_never_recommended(status):
+    b = lump_sum(None)
+    for ln in b["lines"].values():
+        ln["status"] = status
+    lv = level([b, PINECREST, ALDERWOOD], SCOPE)
+    assert lv["recommended_vendor"] == "Pinecrest" and "LumpSum" not in lv["ranking"]
+    assert any("left out of the ranking" in r for r in lv["review_reasons"])
+
+
+def test_no_bid_has_a_price_means_no_award():
+    lv = level([lump_sum(None)], SCOPE)
+    assert lv["recommended_vendor"] is None and award_reasons(lv, [], {}) == []
+
+
+def test_unpriced_items_without_a_total_go_to_a_person():
+    a = bid("A", {**{s: 1000 for s in SCOPE}, "SCP-01": None})
+    lv = level([a, PINECREST], SCOPE)
+    assert any("no verified total" in r for r in lv["review_reasons"])
+
+
 def test_numbers_in_handles_thousands_separators():
     assert {182000.0, 1.0} <= numbers_in("SCP-01 Main switchboard 1 182,000")
     assert 30.0 in numbers_in("held firm for thirty (30) calendar days")
@@ -147,6 +187,23 @@ def test_exclusion_note_overrides_priced_line():
     assert b["lines"]["SCP-05"]["status"] == "Excluded"
     assert b["lines"]["SCP-05"]["price"] is None
     assert b["findings"][0].status == "Excluded" and b["findings"][0].citations[0].verified
+
+
+def test_partial_exclusion_keeps_the_price_and_goes_to_a_person():
+    pages = {**PAGES, 2: "Arc flash testing is not included."}
+    term = BidTerm(
+        kind="exclusion",
+        summary="Arc flash testing not included",
+        scope_id="SCP-05",
+        extent="part",
+        page=2,
+        quote="Arc flash testing is not included.",
+        confidence=0.9,
+    )
+    b = check_bid(1, "bid.pdf", extract(terms=[term]), pages, SPEC_SCOPE)
+    assert b["lines"]["SCP-05"]["status"] == "Included" and b["lines"]["SCP-05"]["price"] == 19500
+    assert b["findings"][0].status == "Excluded"
+    assert any("part of SCP-05 is excluded" in i for i in b["issues"])
 
 
 def test_price_not_in_its_quote_is_rejected():

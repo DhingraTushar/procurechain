@@ -72,6 +72,7 @@ class BidTerm(BaseModel):
     kind: Literal["exclusion", "condition"]
     summary: str
     scope_id: str | None = None
+    extent: Literal["whole", "part"] = "whole"  # does an exclusion remove the whole scope item or part of it?
     page: int
     quote: str
     confidence: float = Field(ge=0, le=1)
@@ -109,7 +110,9 @@ Use only the bid text you are given. Pages are marked [[PAGE n]].
 For every scope item in the list you are given, return exactly one line with that scope_id:
 - "Included": the bid offers it, with its own price or explicitly as included.
 - "Excluded": the bid says anywhere, including notes, footnotes and clarifications, that it is excluded,
-  by others or not included. A specific note overrides a general claim such as "covers the complete scope".
+  by others or not included. Use this only when the whole scope item is excluded. If only part of it is,
+  such as permits within a freight item, the line stays "Included" with its price and the missing part is
+  listed under terms. A specific note overrides a general claim such as "covers the complete scope".
 - "Not mentioned": the bid says nothing about it. Use page null and an empty quote.
 price is the amount the bid states for that scope item alone, as a plain number, or null if none is stated.
 When a line has a price, its quote must contain that amount exactly as printed, so quote the whole price row,
@@ -121,6 +124,8 @@ spec's commercial requirements you are given: price validity shorter than requir
 clauses, work by others, assumptions or qualifications that shift cost or risk to the buyer.
 Do not list terms that meet the requirements or do not change price or scope, such as a validity period at
 or above the minimum, currency, payment schedule, shipping method or change-order wording.
+For an exclusion, give the scope_id it belongs to and its extent: "whole" if the bid leaves out that entire
+scope item, "part" if the bid still supplies the item but leaves out a piece of it.
 For every value give the page number and a quote copied exactly from that page (25 words max).
 If something is not in the bid, return null. Never invent vendors, prices or terms."""
 
@@ -249,9 +254,8 @@ def check_bid(n: int, path: str, ext: BidExtract, pages: dict[int, str], scope: 
         )
     findings = to_findings(term_items["exclusion"], path, pages, "exclusion", f"BID{n}-EXCL")
     findings += to_findings(term_items["condition"], path, pages, "condition", f"BID{n}-COND")
-    excluded_by_term = {
-        t.scope_id for t, f in zip(ext.terms, findings_in_order(ext.terms, findings)) if f and f.status == "Excluded"
-    }
+    excluded = [t for t, f in zip(ext.terms, findings_in_order(ext.terms, findings)) if f and f.status == "Excluded"]
+    excluded_by_term = {t.scope_id for t in excluded if t.extent == "whole"}
 
     raw = {line.scope_id: line for line in ext.lines}
     lines = {}
@@ -263,7 +267,7 @@ def check_bid(n: int, path: str, ext: BidExtract, pages: dict[int, str], scope: 
             issues.append(f"{vendor}: {s.scope_id} marked {status} but its quote was not found in the bid")
             status = "Unclear"
         if s.scope_id in excluded_by_term:
-            status = "Excluded"  # a verified exclusion note beats a priced line or a general claim
+            status = "Excluded"  # a verified note excluding the whole item beats a priced line or a general claim
         if status == "Included" and line.price is not None:
             if _backed(line.price, cite):
                 price = float(line.price)
@@ -271,6 +275,10 @@ def check_bid(n: int, path: str, ext: BidExtract, pages: dict[int, str], scope: 
                 issues.append(f"{vendor}: price for {s.scope_id} could not be verified in the bid")
                 status = "Unclear"
         lines[s.scope_id] = {"status": status, "price": price, "citation": cite if _ok(cite) else None}
+
+    for t in excluded:  # a partly excluded item keeps its price, but we can't price the missing part
+        if t.extent == "part" and lines.get(t.scope_id, {}).get("status") == "Included":
+            issues.append(f"{vendor}: part of {t.scope_id} is excluded and not costed ({t.summary})")
 
     total_cite = _cite(path, pages, ext.total_page, ext.total_quote)
     lead_cite = _cite(path, pages, ext.lead_time_page, ext.lead_time_quote)
@@ -304,15 +312,33 @@ def findings_in_order(terms: list[BidTerm], findings: list[Finding]) -> list[Fin
 def level(bids: list[dict], scope_ids: list[str]) -> dict:
     """Plugs, leveled totals, ranking and review triggers. No LLM, no I/O: fully testable.
 
-    Each bid: {"vendor": str, "lines": {scope_id: {"status": str, "price": float | None}}}.
+    Each bid: {"vendor": str, "lines": {scope_id: {"status": str, "price": float | None}}}, plus an
+    optional "total", the bid's verified stated total.
     A line counts only when status is "Included"; an included line with price None is included at
-    no separate cost. Anything else gets a plug: the median of the other bids' prices for that item.
+    no separate cost, unless the stated total is higher than the priced lines: then the stated total is the
+    base (a lump-sum bid). A bid with no usable price at all is not ranked. Any other
+    line gets a plug: the median of the other bids' prices for that item.
     """
     base, plugs, leveled, reasons = {}, {}, {}, []
     for b in bids:
         v = b["vendor"]
         base[v] = sum(ln["price"] or 0.0 for ln in b["lines"].values() if ln["status"] == "Included")
         plugs[v] = {}
+        unpriced = [s for s, ln in b["lines"].items() if ln["status"] == "Included" and ln["price"] is None]
+        stated = b.get("total")
+        if unpriced and stated is not None and stated > base[v]:
+            base[v] = stated
+            reasons.append(
+                f"{v}: {', '.join(unpriced)} included with no separate price, so its stated total "
+                f"{_usd(stated)} was used; check what it covers"
+            )
+        elif unpriced and stated is None and base[v] > 0:
+            reasons.append(
+                f"{v}: {', '.join(unpriced)} included with no separate price and no verified total to check against"
+            )
+        if base[v] <= 0:
+            reasons.append(f"{v}: no verified price found in the bid, so it was left out of the ranking")
+            continue
         for s in scope_ids:
             mine = b["lines"].get(s, {"status": "Not mentioned"})
             if mine["status"] == "Included":
